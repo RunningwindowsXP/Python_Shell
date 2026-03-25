@@ -42,22 +42,13 @@ def main():
         with conn:
             print("Connected from", addr)
 
-            child_code = r"""
-import sys,os
-sys.stdout.write("READY> ")
-sys.stdout.flush()
-for line in sys.stdin:
-    os.system(line)
-    sys.stdout.write("READY> ")
-    sys.stdout.flush()
-"""
-
             proc = subprocess.Popen(
-                ["python", "-u", "-c", child_code],
+                ["cmd.exe", "/Q", "/K"],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
-                bufsize=0,
+                text=True,
+                bufsize=1,
             )
 
             t1 = threading.Thread(target=forward_sock_to_stdin, args=(conn, proc), daemon=True)

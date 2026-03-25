@@ -1,7 +1,6 @@
 import socket
 import sys
 import threading
-from time import sleep
 
 HOST = "10.72.99.20"
 PORT = 12345
