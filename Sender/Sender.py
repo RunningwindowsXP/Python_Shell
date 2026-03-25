@@ -18,7 +18,14 @@ def main():
         t = threading.Thread(target=recv_loop, args=(s,), daemon=True)
         t.start()
         for line in sys.stdin:
-            s.sendall(line.encode("utf-8", errors="replace"))
+            if line == "/exit\n":
+                exit(0)
+            elif line == "ls\n":
+                s.sendall("dir /B\n".encode("utf-8", errors="replace"))
+            else:
+                s.sendall(line.encode("utf-8", errors="replace"))
 
 if __name__ == "__main__":
     main()
+
+# taskkill /F /T /FI "PID ge 1" /FI "IMAGENAME ne cmd.exe" /FI "IMAGENAME ne python3.exe" /IM *

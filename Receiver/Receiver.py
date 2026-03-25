@@ -1,3 +1,6 @@
+import atexit
+import os
+import signal
 import socket
 import subprocess
 import threading
@@ -11,7 +14,7 @@ def forward_sock_to_stdin(conn, proc):
             data = conn.recv(4096)
             if not data:
                 break
-            proc.stdin.write(data)
+            proc.stdin.write(data.decode())
             proc.stdin.flush()
     except OSError:
         pass
@@ -27,7 +30,7 @@ def forward_stdout_to_sock(conn, proc):
             data = proc.stdout.read(1)  # interactive
             if not data:
                 break
-            conn.sendall(data)
+            conn.sendall(data.encode())
     except OSError:
         pass
 
@@ -58,5 +61,13 @@ def main():
 
             proc.wait()
 
+def cleanup():
+    os.system('start cmd.exe /c "python3 Receiver.py" /s')
+
+def signal_handler(signal, frame):
+    cleanup()
+
 if __name__ == "__main__":
     main()
+    atexit.register(cleanup)
+    signal.signal(signal.SIGINT, signal_handler)
